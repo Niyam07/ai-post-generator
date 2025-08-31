@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PostyAI - AI Content Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/lucide.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">🚀</div>
+                PostyAI
+            </div>
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-value">0</span>
+                    <span>Posts</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">0</span>
+                    <span>Topics</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">0s</span>
+                    <span>Avg Time</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Form Section -->
+        <div class="form-section">
+            <h2 class="section-title">Generate Content</h2>
+            
+            <form id="contentForm">
+                <div class="form-group">
+                    <label class="form-label">Topic</label>
+                    <select id="topic" name="topic" class="form-select" required>
+                        <option value="">Choose a topic...</option>
+                        <!-- Topics will be loaded dynamically -->
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Length</label>
+                    <select id="length" name="length" class="form-select" required>
+                        <option value="Short">Short (1-5 lines)</option>
+                        <option value="Medium" selected>Medium (6-10 lines)</option>
+                        <option value="Long">Long (14-18 lines)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Language</label>
+                    <select id="language" name="language" class="form-select" required>
+                        <option value="English" selected>English</option>
+                        <option value="Hinglish">Hinglish</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Tone</label>
+                    <div class="tone-grid">
+                        <div class="tone-option selected" data-tone="Professional">Professional</div>
+                        <div class="tone-option" data-tone="Casual">Casual</div>
+                        <div class="tone-option" data-tone="Inspirational">Inspirational</div>
+                        <div class="tone-option" data-tone="Educational">Educational</div>
+                    </div>
+                </div>
+
+                <button type="submit" class="generate-btn">
+                    <i data-lucide="zap"></i>
+                    Generate Post
+                </button>
+            </form>
+        </div>
+
+        <!-- Content Section -->
+        <div class="content-section">
+            <div class="content-header">
+                <h2 class="section-title">Generated Content</h2>
+                <div class="content-actions">
+                    <button class="action-btn" data-action="copy" style="display: none;">
+                        <i data-lucide="copy"></i>
+                        Copy
+                    </button>
+                    <button class="action-btn" data-action="regenerate" style="display: none;">
+                        <i data-lucide="refresh-cw"></i>
+                        Regenerate
+                    </button>
+                    <button class="action-btn primary" data-action="export" style="display: none;">
+                        <i data-lucide="download"></i>
+                        Export
+                    </button>
+                </div>
+            </div>
+
+            <div class="content-display">
+                <div class="content-states">
+                    <!-- Welcome State -->
+                    <div class="content-state welcome-state">
+                        <div class="welcome-icon">✨</div>
+                        <h3 class="welcome-title">Ready to create amazing content?</h3>
+                        <p class="welcome-subtitle">Select your preferences and generate professional social media posts with AI</p>
+                    </div>
+
+                    <!-- Loading State -->
+                    <div class="content-state loading-state hidden">
+                        <div class="loading-spinner"></div>
+                        <h3 class="loading-title">Generating your post...</h3>
+                        <p class="loading-subtitle">Our AI is crafting the perfect content for you</p>
+                    </div>
+
+                    <!-- Result State -->
+                    <div class="content-state result-state hidden">
+                        <div class="post-content"></div>
+                        <div class="analytics">
+                            <div class="analytic-item">
+                                <div class="analytic-value">58</div>
+                                <div class="analytic-label">Words</div>
+                            </div>
+                            <div class="analytic-item">
+                                <div class="analytic-value">0.3</div>
+                                <div class="analytic-label">Min Read</div>
+                            </div>
+                            <div class="analytic-item">
+                                <div class="analytic-value">5/10</div>
+                                <div class="analytic-label">Engagement</div>
+                            </div>
+                            <div class="analytic-item">
+                                <div class="analytic-value">2.33s</div>
+                                <div class="analytic-label">Generated</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History Section -->
+            <div class="history-section">
+                <div class="history-header">
+                    <h3>Recent Posts</h3>
+                    <button class="action-btn" onclick="clearHistory()">Clear All</button>
+                </div>
+                <div class="history-list">
+                    <div style="padding: 40px; text-align: center; color: var(--text-muted);">
+                        No posts generated yet
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <button class="fab" onclick="showBatchModal()" title="Batch Generate">
+        ⚡
+    </button>
+
+    <!-- Batch Modal -->
+    <div id="batchModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Batch Generation</h3>
+                <p class="modal-subtitle">Generate multiple posts with the same settings</p>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Number of Posts</label>
+                <select id="batchCount" class="form-select">
+                    <option value="2">2 Posts</option>
+                    <option value="3" selected>3 Posts</option>
+                    <option value="4">4 Posts</option>
+                    <option value="5">5 Posts</option>
+                </select>
+            </div>
+            
+            <div class="modal-actions">
+                <button class="action-btn" onclick="closeBatchModal()">Cancel</button>
+                <button class="action-btn primary" onclick="startBatchGeneration()">Generate</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ML Model Info Modal -->
+    <div id="modelInfoModal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3 class="modal-title">🤖 ML Model Information</h3>
+                <p class="modal-subtitle">Performance metrics and model details</p>
+            </div>
+            
+            <div class="model-info-content" id="modelInfoContent">
+                <div style="text-align: center; padding: 40px; color: var(--text-muted);">
+                    Loading model information...
+                </div>
+            </div>
+            
+            <div class="modal-actions">
+                <button class="action-btn" onclick="closeModelInfoModal()">Close</button>
+                <button class="action-btn primary" onclick="refreshModelInfo()">Refresh</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+    <script>
+        // Initialize Lucide icons after DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        });
+    </script>
+</body>
+</html> 
